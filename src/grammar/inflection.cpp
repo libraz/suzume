@@ -40,13 +40,14 @@ void appendCandidates(std::vector<InflectionCandidate>& target, std::vector<Infl
 std::vector<std::pair<const AuxiliaryEntry*, size_t>> Inflection::matchAuxiliaries(std::string_view surface) const {
   std::vector<std::pair<const AuxiliaryEntry*, size_t>> matches;
   matches.reserve(8);  // Typical max matches
-  const auto& auxiliaries = getAuxiliaries();
-
-  for (const auto& aux : auxiliaries) {
-    if (utf8::endsWith(surface, aux.surface)) {
-      matches.emplace_back(&aux, aux.surface.size());
-      SUZUME_DEBUG_LOG_TRACE("  [AUX MATCH] \"" << surface << "\" ends with \"" << aux.surface << "\" (right_id=0x"
-                                                << std::hex << aux.right_id << ", requires=0x" << aux.required_conn
+  if (surface.empty()) {
+    return matches;
+  }
+  for (const auto* aux : getAuxiliariesEndingWith(utf8::decodeLastChar(surface))) {
+    if (utf8::endsWith(surface, aux->surface)) {
+      matches.emplace_back(aux, aux->surface.size());
+      SUZUME_DEBUG_LOG_TRACE("  [AUX MATCH] \"" << surface << "\" ends with \"" << aux->surface << "\" (right_id=0x"
+                                                << std::hex << aux->right_id << ", requires=0x" << aux->required_conn
                                                 << std::dec << ")\n");
     }
   }

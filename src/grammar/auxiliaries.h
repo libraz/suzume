@@ -6,6 +6,7 @@
 #ifndef SUZUME_GRAMMAR_AUXILIARIES_H_
 #define SUZUME_GRAMMAR_AUXILIARIES_H_
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -54,6 +55,24 @@ struct AuxiliaryEntry {
  * Total: 170+ auxiliary patterns
  */
 const std::vector<AuxiliaryEntry>& getAuxiliaries();
+
+/// A contiguous run of auxiliary entries
+class AuxiliaryRange {
+ public:
+  AuxiliaryRange(const AuxiliaryEntry* const* data, size_t size) : data_(data), size_(size) {}
+
+  const AuxiliaryEntry* const* begin() const { return data_; }
+  const AuxiliaryEntry* const* end() const { return data_ + size_; }
+  size_t size() const { return size_; }
+  bool empty() const { return size_ == 0; }
+
+ private:
+  const AuxiliaryEntry* const* data_;
+  size_t size_;
+};
+
+/// The auxiliaries whose surface ends in @p last_char, in getAuxiliaries() order
+AuxiliaryRange getAuxiliariesEndingWith(char32_t last_char);
 
 }  // namespace suzume::grammar
 
