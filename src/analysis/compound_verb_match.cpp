@@ -575,6 +575,14 @@ CompoundVerbMatch findCompoundVerbMatch(const CompoundVerbMatchRequest& request)
     }
     std::string_view v2_surface(v2_verb.surface);
     std::string_view v2_reading(v2_verb.joins_reading && v2_verb.reading ? v2_verb.reading : "");
+    // Every cell rewrites only the final mora of a base of two or more
+    // characters, so a V2 whose surface and reading both start elsewhere
+    // cannot spell the text here.
+    const char32_t v2_head = codepoints[v2_start];
+    if (utf8::decodeFirstChar(v2_surface) != v2_head &&
+        (v2_reading.empty() || utf8::decodeFirstChar(v2_reading) != v2_head)) {
+      continue;
+    }
     V2FormMatch form(v2_verb, v2_surface, v2_reading);
     if (!matchV2Form(ctx, form)) {
       continue;

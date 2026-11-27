@@ -109,6 +109,7 @@ set(TEST_SOURCES
   analysis/tokenizer_existential_noun_test.cpp
   analysis/user_dict_precedence_test.cpp
   analysis/verb_guard_family_test.cpp
+  analysis/compound_verb_lexicon_test.cpp
   output/japanese_format_test.cpp
   postprocess/tag_generator_test.cpp
   postprocess/postprocessor_test.cpp
