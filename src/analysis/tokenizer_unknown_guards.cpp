@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+#include "analysis/dictionary_probe.h"
 #include "candidate_constants.h"
 #include "core/kana_constants.h"
 #include "core/utf8_constants.h"
@@ -92,13 +93,12 @@ bool hasAttributiveEdgeEndingAt(const core::Lattice& lattice, size_t boundary) {
 // absorb its following particle.  Require the actual lattice predecessor, so
 // lexical homographs ending in the same kana remain available elsewhere.
 bool overlapsPredicativeNegativeConjecture(const core::Lattice& lattice,
-                                           const dictionary::DictionaryManager& dict_manager, std::string_view text,
-                                           const std::vector<char32_t>& codepoints, const ByteOffsets& byte_offsets,
-                                           size_t candidate_start, size_t candidate_end) {
+                                           const dictionary::DictionaryManager& dict_manager,
+                                           const std::vector<char32_t>& codepoints, size_t candidate_start,
+                                           size_t candidate_end) {
   for (size_t aux_start = candidate_start; aux_start < candidate_end; ++aux_start) {
     const size_t probe_end = lookaheadEnd(codepoints.size(), aux_start, 3);
-    const std::string_view probe = textRange(text, byte_offsets, aux_start, probe_end);
-    for (const auto& match : dict_manager.lookup(probe, 0)) {
+    for (const auto& match : lookupResultsInRange(dict_manager, codepoints, aux_start, probe_end)) {
       if (match.entry == nullptr || match.entry->extended_pos != core::ExtendedPOS::AuxNegativeMai) {
         continue;
       }
@@ -755,8 +755,7 @@ bool isRejectedUnknownCandidate(const UnknownCandidateContext& ctx, const core::
                                       candidate.extended_pos)) {
     return true;
   }
-  if (overlapsPredicativeNegativeConjecture(lattice, dict_manager, text, codepoints, byte_offsets, candidate.start,
-                                            candidate.end)) {
+  if (overlapsPredicativeNegativeConjecture(lattice, dict_manager, codepoints, candidate.start, candidate.end)) {
     return true;
   }
   if (absorbsVerifiedClassicalNegative(lattice, dict_manager, text, byte_offsets, candidate)) {
