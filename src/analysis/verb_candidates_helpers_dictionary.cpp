@@ -616,14 +616,17 @@ bool startsInsideDictionaryIAdjectiveStemBeforeGaru(const std::vector<char32_t>&
     return false;
   }
   const size_t probe_end = lookaheadEnd(codepoints.size(), start_pos, kStemProbe);
-  for (size_t stem_start = lookbehindStart(start_pos, kStemLookback); stem_start < start_pos; ++stem_start) {
-    for (size_t stem_end = start_pos + 1; stem_end <= probe_end; ++stem_end) {
-      // The がる cells are listed as verbs carrying the auxiliary class.
-      if (isAdjectiveInDictionary(dict_manager, codepoints, stem_start, stem_end, "い") &&
-          hasDictionaryEntryFrom(dict_manager, codepoints, stem_end, 1, kStemProbe, core::PartOfSpeech::Unknown,
-                                 [](const dictionary::DictionaryEntry& entry) {
-                                   return entry.extended_pos == core::ExtendedPOS::AuxGaru;
-                                 })) {
+  // The がる test depends on the stem end alone, so it gates the stem probes.
+  for (size_t stem_end = start_pos + 1; stem_end <= probe_end; ++stem_end) {
+    // The がる cells are listed as verbs carrying the auxiliary class.
+    if (!hasDictionaryEntryFrom(dict_manager, codepoints, stem_end, 1, kStemProbe, core::PartOfSpeech::Unknown,
+                                [](const dictionary::DictionaryEntry& entry) {
+                                  return entry.extended_pos == core::ExtendedPOS::AuxGaru;
+                                })) {
+      continue;
+    }
+    for (size_t stem_start = lookbehindStart(start_pos, kStemLookback); stem_start < start_pos; ++stem_start) {
+      if (isAdjectiveInDictionary(dict_manager, codepoints, stem_start, stem_end, "い")) {
         return true;
       }
     }
