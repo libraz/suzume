@@ -12,9 +12,34 @@
 
 namespace suzume::analysis {
 
+bool lookupBoundEntry(const dictionary::DictionaryManager& dict_manager, const std::vector<char32_t>& codepoints,
+                      size_t start, size_t end, uint32_t pos_mask, const dictionary::DictionaryEntry*& entry) {
+  const auto* matches = dict_manager.boundMatchesAt(codepoints, start);
+  if (matches == nullptr) {
+    return false;
+  }
+  entry = nullptr;
+  if (end > codepoints.size()) {
+    return true;
+  }
+  const bool any_pos = (pos_mask & partOfSpeechMask(core::PartOfSpeech::Unknown)) != 0;
+  // Matches keep dictionary priority order, so the first hit is the exact lookup's.
+  for (const auto& match : *matches) {
+    if (start + match.length == end && (any_pos || (pos_mask & partOfSpeechMask(match.entry->pos)) != 0)) {
+      entry = match.entry;
+      break;
+    }
+  }
+  return true;
+}
+
 const dictionary::DictionaryEntry* lookupEntryInRange(const dictionary::DictionaryManager& dict_manager,
                                                       const std::vector<char32_t>& codepoints, size_t start, size_t end,
                                                       core::PartOfSpeech pos) {
+  const dictionary::DictionaryEntry* entry = nullptr;
+  if (lookupBoundEntry(dict_manager, codepoints, start, end, partOfSpeechMask(pos), entry)) {
+    return entry;
+  }
   return dict_manager.lookupExact(extractSubstring(codepoints, start, end), pos);
 }
 
@@ -30,6 +55,17 @@ const dictionary::DictionaryEntry* lookupClippedInterjection(const dictionary::D
 std::vector<dictionary::LookupResult> lookupResultsInRange(const dictionary::DictionaryManager& dict_manager,
                                                            const std::vector<char32_t>& codepoints, size_t start,
                                                            size_t end) {
+  if (const auto* matches = dict_manager.boundMatchesAt(codepoints, start)) {
+    std::vector<dictionary::LookupResult> results;
+    if (end <= codepoints.size()) {
+      for (const auto& match : *matches) {
+        if (start + match.length <= end) {
+          results.push_back(match);
+        }
+      }
+    }
+    return results;
+  }
   return dict_manager.lookup(extractSubstring(codepoints, start, end), 0);
 }
 

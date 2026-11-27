@@ -169,6 +169,28 @@ const DictionaryEntry* DictionaryManager::lookupExact(std::string_view surface, 
   return nullptr;
 }
 
+void DictionaryManager::bindText(const std::vector<char32_t>* codepoints) const {
+  bound_text_ = codepoints;
+  if (codepoints == nullptr) {
+    return;
+  }
+  // Encoded with the encoder the span probes use, so a memo hit equals their lookup.
+  std::string text;
+  std::vector<size_t> byte_offsets;
+  text.reserve(codepoints->size() * 3);
+  byte_offsets.reserve(codepoints->size());
+  for (char32_t codepoint : *codepoints) {
+    byte_offsets.push_back(text.size());
+    normalize::encodeUtf8(codepoint, text);
+  }
+  if (bound_matches_.size() < codepoints->size()) {
+    bound_matches_.resize(codepoints->size());
+  }
+  for (size_t idx = 0; idx < codepoints->size(); ++idx) {
+    lookupInto(text, byte_offsets[idx], bound_matches_[idx]);
+  }
+}
+
 BinaryDictionary& DictionaryManager::ensureCoreBinaryDict() {
   if (!core_binary_dict_) {
     core_binary_dict_ = std::make_unique<BinaryDictionary>();

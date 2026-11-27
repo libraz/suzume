@@ -181,6 +181,21 @@ class DictionaryManager {
                                      core::PartOfSpeech pos = core::PartOfSpeech::Unknown) const;
 
   /**
+   * @brief Memoize the prefix matches at every position of @p codepoints
+   *
+   * Span probes over this exact vector object then read the memo instead of
+   * re-encoding and re-walking each span. Until the text is released with
+   * nullptr, the vector must stay alive and unchanged and no dictionary may be
+   * added or removed.
+   */
+  void bindText(const std::vector<char32_t>* codepoints) const;
+
+  /** Entries opening at @p start of the bound text, or nullptr when @p codepoints is not the bound vector. */
+  const std::vector<LookupResult>* boundMatchesAt(const std::vector<char32_t>& codepoints, size_t start) const {
+    return &codepoints == bound_text_ && start < codepoints.size() ? &bound_matches_[start] : nullptr;
+  }
+
+  /**
    * @brief Load core binary dictionary from file
    */
   core::Expected<size_t, core::Error> loadCoreDictionaryResult(const std::string& path);
@@ -230,6 +245,11 @@ class DictionaryManager {
   std::vector<std::unique_ptr<BinaryDictionary>> bundled_user_binary_dicts_;
   std::vector<std::unique_ptr<BinaryDictionary>> user_binary_dicts_;
   std::vector<std::shared_ptr<UserDictionary>> user_dicts_;
+
+  // Bound-text memo; mutable because analysis holds the manager const. The
+  // per-position vectors keep their capacity across texts.
+  mutable const std::vector<char32_t>* bound_text_ = nullptr;
+  mutable std::vector<std::vector<LookupResult>> bound_matches_;
 };
 
 }  // namespace suzume::dictionary

@@ -505,6 +505,10 @@ bool hasExactPartOfSpeech(const dictionary::DictionaryManager& dict_manager, std
 
 bool hasExactPartOfSpeech(const dictionary::DictionaryManager& dict_manager, const std::vector<char32_t>& codepoints,
                           size_t start, size_t end, PartOfSpeechMask pos_mask) {
+  const dictionary::DictionaryEntry* entry = nullptr;
+  if (lookupBoundEntry(dict_manager, codepoints, start, end, pos_mask, entry)) {
+    return entry != nullptr;
+  }
   return hasExactPartOfSpeech(dict_manager, extractSubstring(codepoints, start, end), pos_mask);
 }
 

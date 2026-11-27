@@ -7,6 +7,7 @@
 #define SUZUME_ANALYSIS_DICTIONARY_PROBE_H_
 
 #include <cstddef>
+#include <cstdint>
 #include <string_view>
 #include <vector>
 
@@ -28,6 +29,36 @@ inline std::string_view lemmaOrSurface(const dictionary::DictionaryEntry& entry)
  * copy of that loop in every caller.
  */
 using EntryAccept = bool (*)(const dictionary::DictionaryEntry&);
+
+/**
+ * @brief Binds a text to the dictionary's span memo for the enclosing scope
+ *
+ * The bound vector is identified by address, so it must outlive the scope
+ * unchanged; no other live vector can share that address meanwhile.
+ */
+class BoundDictionaryText {
+ public:
+  BoundDictionaryText(const dictionary::DictionaryManager& dict_manager, const std::vector<char32_t>& codepoints)
+      : dict_manager_(dict_manager) {
+    dict_manager_.bindText(&codepoints);
+  }
+  ~BoundDictionaryText() { dict_manager_.bindText(nullptr); }
+  BoundDictionaryText(const BoundDictionaryText&) = delete;
+  BoundDictionaryText& operator=(const BoundDictionaryText&) = delete;
+
+ private:
+  const dictionary::DictionaryManager& dict_manager_;
+};
+
+/**
+ * @brief Answers an exact span lookup from the bound-text memo
+ *
+ * @param pos_mask Bit set of admitted PartOfSpeech values; the Unknown bit admits any
+ * @param entry Set to the first admitted entry spelling codepoints[start, end), or nullptr
+ * @return false when @p codepoints is not the bound text, so the caller must encode the span
+ */
+bool lookupBoundEntry(const dictionary::DictionaryManager& dict_manager, const std::vector<char32_t>& codepoints,
+                      size_t start, size_t end, uint32_t pos_mask, const dictionary::DictionaryEntry*& entry);
 
 /**
  * @brief Length of the accepted dictionary entry spanning @p start

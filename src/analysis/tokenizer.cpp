@@ -14,6 +14,7 @@
 #include <algorithm>
 
 #include "analysis/category_cost.h"
+#include "analysis/dictionary_probe.h"
 #include "candidate_constants.h"
 #include "core/debug.h"
 #include "join_candidates.h"
@@ -85,6 +86,7 @@ core::Lattice Tokenizer::buildLattice(std::string_view text, const std::vector<c
   core::Lattice lattice(codepoints.size());
   const ByteOffsets byte_offsets = buildByteOffsets(codepoints);
   std::vector<dictionary::LookupResult> dictionary_lookup_results;
+  const BoundDictionaryText bound_text(dict_manager_, codepoints);
 
   // Process each position
   for (size_t pos = 0; pos < codepoints.size(); ++pos) {
