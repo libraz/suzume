@@ -64,6 +64,15 @@ bool admitsPromotedRun(const BracketedNounContext& ctx, const BracketedScan& bra
   if (after_quantity && !hasQuantityYoonNounShape(ctx, promoted)) {
     return false;
   }
+  // The scan's own verdicts decide first; the dictionary probes below only
+  // run for a run they admit.
+  if (!(promoted.len >= promoted.min_len || promoted.short_bos_preparatory_homograph) ||
+      !(promoted.right_particle || promoted.right_clause || promoted.right_auxiliary || promoted.right_kanji_word ||
+        promoted.right_suffix || (promoted.right_short_genitive && promoted.unread_short_run_bracketed)) ||
+      bracketed.crossed_verified_predicate || promoted.has_inflected_predicate_reading ||
+      promoted.absorbs_copula_at_inflectional_boundary) {
+    return false;
+  }
   const auto& codepoints = ctx.codepoints;
   const size_t start_pos = ctx.start_pos;
   const auto* dict_manager = ctx.dict_manager;
@@ -258,15 +267,10 @@ bool admitsPromotedRun(const BracketedNounContext& ctx, const BracketedScan& bra
   const bool genitive_selects_nominal_head = bracketed.left_nominal_genitive_bracket &&
                                              (promoted.right_particle || promoted.right_copula) &&
                                              !opensNominalFollowerAt(ctx, start_pos, scan);
-  return (promoted.len >= promoted.min_len || promoted.short_bos_preparatory_homograph) &&
-         (promoted.right_particle || promoted.right_clause || promoted.right_auxiliary || promoted.right_kanji_word ||
-          promoted.right_suffix || (promoted.right_short_genitive && promoted.unread_short_run_bracketed)) &&
-         !bracketed.crossed_verified_predicate && !cuts_into_predicate && !opens_inside_hosted_predicate &&
-         !carries_left_terminal_into_nominalizer && !opens_on_irrealis_chain &&
-         !promoted.has_inflected_predicate_reading && !opens_on_sino_prefix && !absorbs_trailing_suffix &&
-         !opens_on_te_connective && !spans_laugh && !closes_registered_word_predicate && !finishes_auxiliary_chain &&
-         !spells_copula && !spells_contracted_hypothetical && !steals_formal_noun_head &&
-         !promoted.absorbs_copula_at_inflectional_boundary &&
+  return !cuts_into_predicate && !opens_inside_hosted_predicate && !carries_left_terminal_into_nominalizer &&
+         !opens_on_irrealis_chain && !opens_on_sino_prefix && !absorbs_trailing_suffix && !opens_on_te_connective &&
+         !spans_laugh && !closes_registered_word_predicate && !finishes_auxiliary_chain && !spells_copula &&
+         !spells_contracted_hypothetical && !steals_formal_noun_head &&
          ((!hasAuxiliaryParticleDecomposition(codepoints, start_pos, scan, dict_manager) &&
            (!spells_auxiliary_chain || quantity_aspect_copula_chain)) ||
           promoted.has_deverbal_noun_shape_before_genitive || promoted.copula_selected_predicate_homograph ||
