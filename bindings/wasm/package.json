@@ -1,6 +1,6 @@
 {
   "name": "@libraz/suzume",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "type": "module",
   "packageManager": "yarn@4.19.0",
   "description": "Lightweight Japanese tokenizer with POS tagging, lemmatization, and keyword extraction for browser and Node.js",
