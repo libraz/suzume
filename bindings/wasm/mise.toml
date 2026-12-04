@@ -1,5 +1,5 @@
 [tools]
-node = "26.13.1"
+node = "26.14.0"
 
 # Yarn is pinned once, by packageManager in package.json; mise reads it from
 # there, locally and in CI (jdx/mise-action), so no second copy can drift.
