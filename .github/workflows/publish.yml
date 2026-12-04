@@ -12,10 +12,10 @@ permissions:
 env:
   # Must match UV_VERSION in ci.yml, so a release is built with the uv that CI
   # verified the wheel scripts against.
-  UV_VERSION: "0.13.9"
+  UV_VERSION: "0.13.13"
   # Must match MISE_VERSION in ci.yml: Node and Yarn come from
   # bindings/wasm/mise.toml and packageManager through the same mise release.
-  MISE_VERSION: "2026.11.10"
+  MISE_VERSION: "2026.12.3"
 
 jobs:
   verify-version:
@@ -108,7 +108,7 @@ jobs:
     runs-on: macos-26  # arm64
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
       - name: Build macOS arm64 wheel
